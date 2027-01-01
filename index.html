@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabiendd (Tabiendd.com) - วิเคราะห์และแนะนำเลขทะเบียนรถตามศาสตร์เลขคู่</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #faf8f5;
+      color: #2c2825;
+    }
+    .plate-preview {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f2ef 100%);
+      border: 3px solid #2c2825;
+      box-shadow: 0 8px 20px rgba(44, 40, 37, 0.08);
+    }
+    .mini-plate {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f4f0 100%);
+      border: 2px solid #2c2825;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+
+  <div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <header class="text-center mb-6">
+      <div class="inline-block px-3 py-1 mb-3 text-xs font-medium tracking-wide text-amber-800 bg-amber-100 rounded-full">
+        Tabiendd.com • ฐานข้อมูลครบ 00–99 (เน้นความปลอดภัย)
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-stone-800 tracking-tight">
+        Tabiendd
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-stone-500">
+        วิเคราะห์คู่เลข หมวดอักษร ความเสี่ยงอุบัติเหตุ และผลรวมทั้งป้าย หรือสุ่มค้นหาเลข 4 หลักใหม่ที่ถูกโฉลก
+      </p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="flex p-1.5 mb-6 bg-stone-200/70 rounded-2xl">
+      <button type="button" id="tabCheckBtn" class="flex-1 py-2.5 px-4 text-sm font-medium rounded-xl transition cursor-pointer bg-white text-stone-900 shadow-xs">
+        🔍 เช็กเลขที่มีอยู่แล้ว
+      </button>
+      <button type="button" id="tabGenBtn" class="flex-1 py-2.5 px-4 text-sm font-medium rounded-xl transition cursor-pointer text-stone-600 hover:text-stone-900">
+        ✨ แนะนำเลข 4 หลักใหม่
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <main class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-6 sm:p-8">
+      
+      <!-- Shared Profile Selectors -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 pb-6 border-b border-stone-100">
+        <div>
+          <label for="birthDay" class="block text-sm font-medium text-stone-700 mb-1.5">
+            วันเกิด (เช็กเลข & อักษรกาลกิณี)
+          </label>
+          <select id="birthDay" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600 bg-stone-50/50">
+            <option value="">-- ไม่ระบุวันเกิด --</option>
+            <option value="sunday">วันอาทิตย์</option>
+            <option value="monday">วันจันทร์</option>
+            <option value="tuesday" selected>วันอังคาร</option>
+            <option value="wednesday_day">วันพุธ (กลางวัน)</option>
+            <option value="wednesday_night">วันพุธ (กลางคืน / ราหู)</option>
+            <option value="thursday">วันพฤหัสบดี</option>
+            <option value="friday">วันศุกร์</option>
+            <option value="saturday">วันเสาร์</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="career" class="block text-sm font-medium text-stone-700 mb-1.5">
+            สายอาชีพ / ลักษณะงาน
+          </label>
+          <select id="career" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600 bg-stone-50/50">
+            <option value="">-- ไม่ระบุสายอาชีพ --</option>
+            <option value="design_arch" selected>สถาปนิก / วิศวกร / งานออกแบบ & ก่อสร้าง</option>
+            <option value="sales_biz">ค้าขาย / ธุรกิจส่วนตัว / งานบริการ</option>
+            <option value="exec_manage">ผู้บริหาร / เจ้าของกิจการ / งานราชการ</option>
+            <option value="tech_online">ไอที / ออนไลน์ / งานต่างประเทศ</option>
+            <option value="safety_general">เน้นแคล้วคลาดปลอดภัย / เดินทางบ่อย</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB 1: CHECK EXISTING PLATE -->
+      <div id="tabCheckPanel">
+        <!-- Live License Plate Preview -->
+        <div class="flex justify-center mb-6">
+          <div class="plate-preview rounded-xl px-8 py-3 text-center min-w-[260px]">
+            <div id="previewText" class="text-2xl sm:text-3xl font-bold tracking-widest text-stone-900">
+              5 ขว 5628
+            </div>
+            <div class="text-xs text-stone-500 mt-0.5 tracking-wide">
+              กรุงเทพมหานคร
+            </div>
+          </div>
+        </div>
+
+        <!-- Structured Input Form -->
+        <form id="checkForm" class="space-y-4">
+          <div class="grid grid-cols-12 gap-3">
+            <div class="col-span-3 sm:col-span-2">
+              <label for="frontDigitInput" class="block text-xs font-medium text-stone-600 mb-1.5">
+                เลขหน้าหมวด
+              </label>
+              <input type="text" id="frontDigitInput" maxlength="1" value="5" placeholder="เช่น 5"
+                class="w-full px-3 py-3 text-center text-lg rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600 bg-stone-50/50" />
+            </div>
+
+            <div class="col-span-4 sm:col-span-4">
+              <label for="lettersInput" class="block text-xs font-medium text-stone-600 mb-1.5">
+                หมวดอักษร (ไทย)
+              </label>
+              <input type="text" id="lettersInput" maxlength="3" value="ขว" placeholder="เช่น กข"
+                class="w-full px-3 py-3 text-center text-lg rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600 bg-stone-50/50" />
+            </div>
+
+            <div class="col-span-5 sm:col-span-6">
+              <label for="numberInput" class="block text-xs font-medium text-stone-600 mb-1.5">
+                เลขทะเบียน (1–4 หลัก)
+              </label>
+              <input type="text" id="numberInput" maxlength="4" value="5628" placeholder="เช่น 5628" required
+                class="w-full px-4 py-3 text-center text-lg tracking-widest rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-600/40 focus:border-amber-600 bg-stone-50/50" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <label class="inline-flex items-center gap-2 text-sm text-stone-600 cursor-pointer select-none">
+                <input type="checkbox" id="includeFrontDigit" class="w-4 h-4 accent-amber-700 rounded">
+                <span>นำเลขหน้าหมวดมาตัดคู่เลขด้วย</span>
+              </label>
+              <span class="text-xs text-stone-400">ผลรวมทั้งป้ายจะนับครบทุกตัวเสมอ</span>
+            </div>
+            <label class="inline-flex items-center gap-2 text-sm text-stone-600 cursor-pointer select-none">
+              <input type="checkbox" id="includeLettersAsDigits" checked class="w-4 h-4 accent-amber-700 rounded">
+              <span>แปลงหมวดอักษรเป็นตัวเลขมาตัดคู่ด้วย (เช่น ข=2, ว=6)</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button type="submit" class="w-full py-3.5 px-5 bg-stone-800 hover:bg-stone-900 active:scale-[0.99] text-white font-medium rounded-xl transition shadow-sm cursor-pointer">
+              วิเคราะห์คู่เลขทะเบียน
+            </button>
+            <button type="button" id="calcFullSumBtn" class="w-full py-3.5 px-5 bg-amber-700 hover:bg-amber-800 active:scale-[0.99] text-white font-medium rounded-xl transition shadow-sm cursor-pointer">
+              🧮 เช็กผลรวมทั้งป้าย
+            </button>
+          </div>
+        </form>
+
+        <!-- Full Plate Sum Breakdown Box -->
+        <div id="fullSumSection" class="mt-6 p-5 rounded-2xl bg-amber-50/80 border border-amber-200 hidden">
+          <div class="flex items-center justify-between flex-wrap gap-3 mb-3">
+            <div>
+              <p class="text-xs font-medium text-amber-800 uppercase tracking-wider">ผลรวมเลขศาสตร์ทั้งป้ายทะเบียน</p>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="fullSumTotal" class="text-3xl font-bold text-stone-900">0</span>
+                <span id="fullSumLabel" class="text-sm font-medium text-amber-800"></span>
+              </div>
+            </div>
+            <div id="fullSumBadge" class="px-3.5 py-1 rounded-full text-xs font-semibold"></div>
+          </div>
+          <p id="fullSumFormula" class="text-xs font-mono text-stone-600 bg-white/80 rounded-lg px-3 py-2 border border-amber-200/70 mb-2.5 break-words"></p>
+          <p id="fullSumDesc" class="text-sm text-stone-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Result Section (Pairs) -->
+        <div id="resultSection" class="mt-6 pt-6 border-t border-stone-200 hidden">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-5 rounded-2xl bg-stone-50 border border-stone-200/70 mb-5">
+            <div>
+              <p class="text-xs font-medium text-stone-500 uppercase tracking-wider">ภาพรวมคะแนนพลังเลขคู่</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="totalScore" class="text-4xl font-bold text-stone-800">0</span>
+                <span class="text-sm text-stone-500">/ 10 คะแนน</span>
+              </div>
+              <p id="scoreSummary" class="text-sm text-stone-600 mt-1"></p>
+            </div>
+            <div id="scoreBadge" class="px-4 py-1.5 rounded-full text-sm font-medium shrink-0">
+              -
+            </div>
+          </div>
+
+          <!-- Accident Risk Summary Banner -->
+          <div id="accidentAlertBox" class="mb-4 hidden"></div>
+
+          <div id="personalAlerts" class="space-y-3 mb-6"></div>
+
+          <h2 class="text-base font-semibold text-stone-800 mb-3">
+            ผลการแยกคู่เลข (<span id="digitsUsed" class="text-amber-700 font-mono"></span>)
+          </h2>
+          <div id="pairsContainer" class="space-y-3"></div>
+
+          <div class="mt-6 flex items-center justify-between flex-wrap gap-3">
+            <a href="#tipJarSection" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-lg transition">
+              ☕ เลี้ยงกาแฟ / ให้กำลังใจทีมงาน
+            </a>
+            <button type="button" id="copyBtn" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition cursor-pointer">
+              <span id="copyBtnText">คัดลอกผลวิเคราะห์</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GENERATE RECOMMENDED 4-DIGIT NUMBERS -->
+      <div id="tabGenPanel" class="hidden">
+        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 mb-5 text-sm text-stone-700">
+          ระบบจะคัดเลข 4 หลักที่ <strong>ไม่มีเลขกาลกิณีตามวันเกิด</strong>, <strong>ตัดคู่เลขเสี่ยงอุบัติเหตุออกทั้งหมด</strong> และมี <strong>คู่เลขส่งเสริมสายอาชีพ</strong> ที่คุณเลือกด้านบนให้โดยอัตโนมัติ
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+          <button type="button" id="generateBtn" class="flex-1 py-3.5 px-6 bg-amber-700 hover:bg-amber-800 active:scale-[0.99] text-white font-medium rounded-xl transition shadow-sm cursor-pointer">
+            🎲 สุ่มชุดเลขทะเบียนมงคลใหม่ (6 ชุด)
+          </button>
+          <button type="button" id="copyRecBtn" class="py-3.5 px-4 text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 rounded-xl transition cursor-pointer shrink-0">
+            <span id="copyRecBtnText">คัดลอกทั้งหมด</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-5 text-sm text-stone-600">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="avoidZeroCheck" checked class="w-4 h-4 accent-amber-700 rounded">
+            <span>ไม่เอาเลข 0 ในชุดทะเบียน</span>
+          </label>
+          <span id="recSummaryText" class="text-xs text-stone-500"></span>
+        </div>
+
+        <div id="recommendedGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+        <div class="mt-6 text-center">
+          <a href="#tipJarSection" class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-xl transition">
+            ☕ ถูกใจเลขที่ได้? เลี้ยงกาแฟให้กำลังใจทีมงาน
+          </a>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- TIP JAR SECTION (No fixed amounts - open support) -->
+    <section id="tipJarSection" class="mt-6 bg-white rounded-3xl shadow-sm border border-amber-200/90 p-6 sm:p-8">
+      <div class="text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 mb-2 text-xs font-medium text-amber-800 bg-amber-100 rounded-full">
+          ☕ เลี้ยงกาแฟ / ให้กำลังใจทีมงาน
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-800">
+          ถูกใจเลขที่ได้ สนับสนุนตามศรัทธาได้เลยครับ
+        </h2>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">
+          ไม่จำกัดจำนวนเงิน ถูกใจมากแค่ไหนก็จัดได้เต็มที่เลย ขอบคุณที่ช่วยสนับสนุน Tabiendd.com ให้เปิดใช้ฟรีตลอดไปครับ
+        </p>
+      </div>
+
+      <!-- พื้นที่แสดงรูป PromptPay QR Code ล่าสุด -->
+      <div class="mt-6 p-5 rounded-2xl bg-stone-50 border border-stone-200/80 flex flex-col sm:flex-row items-center gap-6 justify-center">
+        <div class="bg-white p-2.5 rounded-2xl border border-stone-200 shadow-xs text-center shrink-0">
+          <img
+            src="promptpay.jpg"
+            alt="PromptPay QR Code สำหรับให้ทิป Tabiendd.com"
+            class="w-52 sm:w-56 rounded-xl mx-auto"
+          />
+        </div>
+
+        <div class="text-center sm:text-left text-sm space-y-2.5 max-w-xs">
+          <p class="font-semibold text-stone-800 text-base">
+            สแกน QR ได้ทุกแอปธนาคาร
+          </p>
+          <p class="text-sm text-stone-700">
+            <strong>ชื่อบัญชี:</strong> นาย ชัยวัฒน์ แซ่ตั้ง
+          </p>
+          <p class="text-xs text-stone-500 leading-relaxed">
+            1. บันทึกรูปหรือแคปหน้าจอ QR Code นี้<br>
+            2. เปิดแอปธนาคารแล้วสแกน ระบุยอดตามความพอใจได้เลยครับ
+          </p>
+          <div class="pt-1 text-xs text-amber-800 font-medium">
+            ✨ ขอให้โชคดี ขับขี่ปลอดภัย เฮง ๆ ปัง ๆ ทุกการเดินทางครับ
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="mt-6 text-center text-xs text-stone-400 leading-relaxed space-y-1">
+      <p class="font-medium text-stone-500">© Tabiendd (Tabiendd.com)</p>
+      <p>หมายเหตุ: ข้อมูลใช้เพื่อเป็นแนวทางประกอบการตัดสินใจและความสิริมงคล ควบคู่กับการขับขี่อย่างมีสติและเคารพกฎจราจรครับ</p>
+    </footer>
+  </div>
+
+  <script>
+    // ค่าเลขศาสตร์ของพยัญชนะไทย
+    const THAI_LETTER_VALUES = {
+      'ก': 1, 'ด': 1, 'ถ': 1, 'ท': 1, 'ภ': 1,
+      'ข': 2, 'ช': 2, 'บ': 2, 'ป': 2, 'ง': 2,
+      'ฆ': 3, 'ต': 3, 'ฑ': 3, 'ฒ': 3,
+      'ค': 4, 'ธ': 4, 'ร': 4, 'ญ': 4, 'ษ': 4,
+      'ฉ': 5, 'ฌ': 5, 'ณ': 5, 'น': 5, 'ม': 5, 'ห': 5, 'ฎ': 5, 'ฬ': 5,
+      'จ': 6, 'ล': 6, 'ว': 6, 'อ': 6,
+      'ซ': 7, 'ศ': 7, 'ส': 7,
+      'ย': 8, 'พ': 8, 'ฟ': 8, 'ผ': 8, 'ฝ': 8,
+      'ฏ': 9, 'ฐ': 9
+    };
+
+    // กฎวันเกิด (เลขและอักษรกาลกิณีตามทักษาไทย)
+    const BIRTHDAY_RULES = {
+      sunday: { name: "วันอาทิตย์", avoid: ["6"], avoidLetters: "ศ ษ ส ห ฬ ฮ", lucky: ["1", "4", "5", "8"], note: "ระวังเลข 6 และกลุ่มอักษร ศ ษ ส ห ฬ ฮ" },
+      monday: { name: "วันจันทร์", avoid: ["1"], avoidLetters: "อะ อา อิ อี อุ อู เอ โอ", lucky: ["2", "4", "5", "6"], note: "ระวังเลข 1 และสระทั้งหมด" },
+      tuesday: { name: "วันอังคาร", avoid: ["2"], avoidLetters: "ก ข ค ฆ ง", lucky: ["3", "4", "5", "6", "9"], note: "ระวังเลข 2 และกลุ่มอักษร ก ข ค ฆ ง" },
+      wednesday_day: { name: "วันพุธ (กลางวัน)", avoid: ["3"], avoidLetters: "จ ฉ ช ซ ฌ ญ", lucky: ["4", "5", "6", "9"], note: "ระวังเลข 3 และกลุ่มอักษร จ ฉ ช ซ ฌ ญ" },
+      wednesday_night: { name: "วันพุธ (กลางคืน)", avoid: ["5"], avoidLetters: "บ ป ผ ฝ พ ฟ ภ ม", lucky: ["4", "6", "8", "9"], note: "ระวังเลข 5 และกลุ่มอักษร บ ป ผ ฝ พ ฟ ภ ม" },
+      thursday: { name: "วันพฤหัสบดี", avoid: ["7"], avoidLetters: "ด ต ถ ท ธ น", lucky: ["1", "4", "5", "6", "9"], note: "ระวังเลข 7 และกลุ่มอักษร ด ต ถ ท ธ น" },
+      friday: { name: "วันศุกร์", avoid: ["8"], avoidLetters: "ย ร ล ว", lucky: ["1", "2", "4", "5", "6"], note: "ระวังเลข 8 และกลุ่มอักษร ย ร ล ว" },
+      saturday: { name: "วันเสาร์", avoid: ["4"], avoidLetters: "ฎ ฏ ฐ ฑ ฒ ณ", lucky: ["1", "5", "6", "7", "9"], note: "ระวังเลข 4 และกลุ่มอักษร ฎ ฏ ฐ ฑ ฒ ณ" }
+    };
+
+    // กฎสายอาชีพ
+    const CAREER_RULES = {
+      design_arch: {
+        name: "สถาปนิก / วิศวกร / งานออกแบบ & ก่อสร้าง",
+        goodPairs: ["14", "41", "15", "51", "29", "92", "35", "53", "45", "54", "56", "65", "59", "95", "69", "96"],
+        badPairs: ["03", "30", "07", "70", "37", "73", "77", "13", "31", "38", "83"],
+        desc: "เน้นคู่เลขสติปัญญา งานสร้างสรรค์ ความรอบคอบ และแคล้วคลาดเมื่อต้องเข้าหน้างาน"
+      },
+      sales_biz: {
+        name: "ค้าขาย / ธุรกิจส่วนตัว / งานบริการ",
+        goodPairs: ["23", "32", "24", "42", "36", "44", "46", "64", "56", "65", "66", "28", "82", "78", "87"],
+        badPairs: ["07", "70", "67", "76", "37", "73", "34", "43"],
+        desc: "เน้นคู่เลขเสน่ห์ การเจรจาค้าขาย และกระแสเงินสดหมุนเวียนคล่องตัว"
+      },
+      exec_manage: {
+        name: "ผู้บริหาร / เจ้าของกิจการ / งานราชการ",
+        goodPairs: ["15", "51", "19", "91", "45", "54", "56", "65", "78", "87", "89", "98", "59", "95"],
+        badPairs: ["12", "21", "13", "31", "00", "38", "83", "88"],
+        desc: "เน้นคู่เลขบารมี ผู้ใหญ่อุปถัมภ์ การบริหารทีมและอำนาจการตัดสินใจ"
+      },
+      tech_online: {
+        name: "ไอที / ออนไลน์ / งานต่างประเทศ",
+        goodPairs: ["44", "49", "94", "19", "91", "89", "98", "99", "46", "64", "59", "95"],
+        badPairs: ["00", "07", "70", "77", "12", "21"],
+        desc: "เน้นคู่เลขไหวพริบ เทคโนโลยี การสื่อสารไร้พรมแดน และโชคลาภสมัยใหม่"
+      },
+      safety_general: {
+        name: "เน้นแคล้วคลาดปลอดภัย / เดินทางบ่อย",
+        goodPairs: ["15", "51", "45", "54", "55", "59", "95", "99", "14", "41", "24", "42"],
+        badPairs: ["13", "31", "03", "30", "33", "37", "73", "38", "83", "07", "70", "00"],
+        desc: "เน้นคู่เลขสติ สมาธิ ความใจเย็น และสิ่งศักดิ์สิทธิ์คุ้มครองบนท้องถนน"
+      }
+    };
+
+    // ฐานข้อมูลคู่เลขครบ 00–99 (100 คู่เต็ม)
+    const PAIR_DATA = {
+      "00": { title: "คู่ความไม่แน่นอน", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "ผันผวน"], desc: "อาจพบเหตุการณ์ไม่คาดฝันหรือรถเสียกะทันหัน ควรเช็กระยะรถสม่ำเสมอและขับด้วยความระมัดระวัง" },
+      "01": { title: "คู่มั่นใจจนประมาท", score: 5, level: "neutral", tags: ["ความมั่นใจ", "รอบคอบ"], desc: "มีความเป็นตัวของตัวเองสูง แต่บางครั้งอาจตัดสินใจเร็วเกินไป ควรฟังสัญญาณรอบข้างเสมอ" },
+      "02": { title: "คู่อารมณ์อ่อนไหว", score: 4, level: "warning", tags: ["อารมณ์", "รายจ่าย"], desc: "อารมณ์แปรปรวนง่าย อาจเหม่อลอยขณะขับขี่หรือมีรายจ่ายจุกจิกเกี่ยวกับตัวรถ" },
+      "03": { title: "คู่ใจร้อนกะทันหัน", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ใจร้อน"], desc: "มักเกิดเหตุฉุกละหุกหรือตัดสินใจเร็วเกินไป เสี่ยงเฉี่ยวชน ควรเว้นระยะเบรกและลดความเร็ว" },
+      "04": { title: "คู่สื่อสารคลาดเคลื่อน", score: 5, level: "neutral", tags: ["การเดินทาง", "ข้อมูล"], desc: "เดินทางบ่อย อาจหลงทางหรือสื่อสารคลาดเคลื่อนได้ง่าย ควรเช็กเส้นทางก่อนออกรถ" },
+      "05": { title: "คู่ผู้ใหญ่เตือนสติ", score: 6, level: "neutral", tags: ["สติ", "ผู้ใหญ่"], desc: "นิ่ง สุขุม มีไหวพริบในการหลบเลี่ยงปัญหา แต่ต้องระวังเรื่องความเฉื่อยหรือการตัดสินใจช้า" },
+      "06": { title: "คู่ทรัพย์รั่วไหล", score: 4, level: "warning", tags: ["ค่าใช้จ่าย", "ซ่อมบำรุง"], desc: "มีรายจ่ายด้านการดูแลรักษารถหรือเรื่องฉุกเฉินเข้ามาเรื่อย ๆ ควรสำรองงบซ่อมบำรุงไว้" },
+      "07": { title: "คู่จุกจิกซ่อมบำรุง", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "ซ่อมบำรุง"], desc: "รถมักมีปัญหาจุกจิก ระบบไฟหรือช่วงล่างรวนบ่อยกว่าปกติ เสี่ยงเกิดเหตุขัดข้องระหว่างทาง" },
+      "08": { title: "คู่พลิกผันคาดไม่ถึง", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "ประมาท"], desc: "มักเจอเหตุการณ์ไม่คาดฝันบนท้องถนนหรือหลงลืมเรื่องสำคัญ ควรมีสติและหลีกเลี่ยงทางเปลี่ยว" },
+      "09": { title: "คู่ลางสังหรณ์", score: 6, level: "neutral", tags: ["แคล้วคลาด", "เทคโนโลยี"], desc: "มีเซนส์ไวต่ออันตราย มักรอดพ้นสถานการณ์คับขันได้ทันเวลา เหมาะกับรถที่ใช้เดินทางไกล" },
+
+      "10": { title: "คู่โดดเดี่ยวและดื้อรั้น", score: 5, level: "neutral", tags: ["ความมั่นใจ", "เดินทาง"], desc: "ชอบพึ่งพาตนเอง เดินทางคนเดียวบ่อย ควรเปิดรับคำแนะนำและพักผ่อนให้เพียงพอ" },
+      "11": { title: "คู่ผู้นำใจเด็ด", score: 6, level: "neutral", tags: ["มั่นใจ", "ความเร็ว"], desc: "ตัดสินใจเด็ดขาด เชื่อมั่นในตัวเองสูง ระวังความใจร้อนหรือการขับเร็วเกินกำหนด" },
+      "12": { title: "คู่อารมณ์ขัดแย้ง", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "อารมณ์"], desc: "ความมั่นใจและอารมณ์มักสวนทางกัน หงุดหงิดง่ายบนท้องถนน ควรใจเย็นและตั้งสติ" },
+      "13": { title: "คู่ขับไวใจร้อน", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ใจร้อน"], desc: "มักใจร้อน ตัดสินใจเร็ว เสี่ยงต่อการเบรกกะทันหันและอุบัติเหตุ ควรขับช้าลงและเว้นระยะห่าง" },
+      "14": { title: "คู่สติปัญญาและเจรจา", score: 10, level: "good", tags: ["ปัญญา", "ปลอดภัย"], desc: "มีสติรอบคอบในการขับขี่ การเจรจาและการติดต่อประสานงานราบรื่น ผู้ใหญ่ให้การสนับสนุน" },
+      "15": { title: "คู่สติปัญญาและผู้ใหญ่", score: 10, level: "good", tags: ["ปัญญา", "เมตตา"], desc: "มีเหตุมีผล ผู้ใหญ่เมตตาอุปถัมภ์ ขับขี่มีสติ ตัดสินใจรอบคอบ" },
+      "16": { title: "คู่วิเคราะห์วางแผน", score: 8, level: "good", tags: ["การเงิน", "รอบคอบ"], desc: "รอบคอบ คิดก่อนทำเสมอ เหมาะกับคนที่ใช้รถเดินทางเพื่อวางแผนงานหรือบริหารธุรกิจ" },
+      "17": { title: "คู่ผู้นำและภาระ", score: 6, level: "neutral", tags: ["อดทน", "ความรับผิดชอบ"], desc: "มีความตั้งใจสูงและอดทนดี แต่ต้องแบกรับภาระหนัก อาจเหน็ดเหนื่อยจากการเดินทางบ่อย" },
+      "18": { title: "คู่ดุดันและพลิกผัน", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ใจร้อน"], desc: "มักเจอสถานการณ์กดดันหรือเปลี่ยนแปลงฉับพลัน ควรควบคุมอารมณ์และขับอย่างนุ่มนวล" },
+      "19": { title: "คู่ผู้นำและเกียรติยศ", score: 9, level: "good", tags: ["บารมี", "ก้าวหน้า"], desc: "โดดเด่น มีวิสัยทัศน์ไกล เสริมความน่าเชื่อถือและโอกาสก้าวหน้าในหน้าที่การงาน" },
+
+      "20": { title: "คู่ลังเลและรายจ่าย", score: 4, level: "warning", tags: ["ตัดสินใจ", "ค่าใช้จ่าย"], desc: "อาจลังเลในการตัดสินใจเปลี่ยนเลนหรือเลี้ยวรถ ควรมีสมาธิและวางแผนเส้นทางล่วงหน้า" },
+      "21": { title: "คู่ลังเลสองจิตสองใจ", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "อารมณ์"], desc: "อารมณ์กับเหตุผลตีกัน อาจตัดสินใจพลาดในเสี้ยววินาที ควรตั้งสมาธิขณะขับขี่" },
+      "22": { title: "คู่เสน่ห์อ่อนโยน", score: 7, level: "good", tags: ["เมตตา", "บริการ"], desc: "สุภาพ อ่อนหวาน ขับขี่นุ่มนวลไม่ค่อยมีเรื่องกับใคร แต่ระวังความลังเลเมื่อต้องตัดสินใจด่วน" },
+      "23": { title: "คู่เสน่ห์ขยันขันแข็ง", score: 8, level: "good", tags: ["เสน่ห์", "การค้า"], desc: "กระตือรือร้น มีเสน่ห์ดึงดูดลูกค้า เหมาะกับงานขายและการค้าขายที่ต้องเดินทางบ่อย" },
+      "24": { title: "คู่มหามิตรเสน่ห์", score: 10, level: "good", tags: ["เสน่ห์", "การค้า"], desc: "เจรจาดี มีแต่คนรักใคร่ เหมาะกับงานบริการ ค้าขาย และเดินทางพบปะผู้คน" },
+      "25": { title: "คู่นารีอุปถัมภ์", score: 8, level: "good", tags: ["เมตตา", "งานสำเร็จ"], desc: "มีความขยันและได้รับความช่วยเหลือจากผู้ใหญ่หรือเพศตรงข้าม เดินทางราบรื่น" },
+      "26": { title: "คู่การเงินอ่อนโยน", score: 8, level: "good", tags: ["การเงิน", "เมตตา"], desc: "ดึงดูดโชคลาภจากการพูดจาและการบริการ ควรวางแผนการออมร่วมด้วย" },
+      "27": { title: "คู่ภาระและหนี้สิน", score: 4, level: "warning", tags: ["ค่าใช้จ่าย", "เหนื่อย"], desc: "มักมีเรื่องกังวลใจหรือค่าใช้จ่ายก้อนใหญ่เกี่ยวกับรถและครอบครัว ควรวางแผนการเงินรัดกุม" },
+      "28": { title: "คู่เงินก้อนใหญ่", score: 6, level: "neutral", tags: ["ธุรกิจ", "ความเสี่ยง"], desc: "หมุนเงินก้อนใหญ่ได้ดี ใจถึง เหมาะกับนักลงทุน แต่ควรระวังการตัดสินใจเร็วเกินไปและอารมณ์" },
+      "29": { title: "คู่เสน่ห์ศิลปะ", score: 8, level: "good", tags: ["เสน่ห์", "ความคิดสร้างสรรค์"], desc: "มีรสนิยมดี จินตนาการสูง เหมาะกับสายงานออกแบบ บริการ และความงาม" },
+
+      "30": { title: "คู่ปะทะไม่คาดฝัน", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ใจร้อน"], desc: "มีโอกาสเฉี่ยวชนหรือเจอรถคันอื่นขับประมาท หมั่นเช็กช่วงล่าง ระบบเบรก และขับไม่ประมาท" },
+      "31": { title: "คู่ปะทะและใจร้อน", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ใจร้อน"], desc: "มีโอกาสเกิดเรื่องขัดแย้งและอุบัติเหตุบนท้องถนนได้ง่าย หมั่นมีสติและลดความเร็วลง" },
+      "32": { title: "คู่เสน่ห์แรง", score: 8, level: "good", tags: ["เมตตา", "ธุรกิจ"], desc: "ได้รับความเอ็นดูและช่วยเหลือจากคนรอบข้าง แต่ควรระวังเรื่องอารมณ์อ่อนไหวง่าย" },
+      "33": { title: "คู่เร่งรีบและโทสะ", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ความเร็ว"], desc: "พลังงานสูง ขับขี่ค่อนข้างไวและรีบร้อน ควรเผื่อเวลาเดินทางเพื่อลดโอกาสเกิดอุบัติเหตุ" },
+      "34": { title: "คู่ปะทะทางคำพูด", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "อารมณ์"], desc: "อาจเกิดความขัดแย้งหรือปาดหน้ากันบนท้องถนนได้ง่าย ควรใจเย็นและให้อภัยกัน" },
+      "35": { title: "คู่พลังอำนาจ", score: 7, level: "neutral", tags: ["อำนาจ", "ลุย"], desc: "ขยันขันแข็ง กล้าตัดสินใจ เหมาะกับงานช่าง วิศวกรรม หรือลุยหน้างาน ควรใจเย็นบนท้องถนน" },
+      "36": { title: "คู่เสน่ห์ทรัพย์", score: 9, level: "good", tags: ["ความรัก", "การเงิน"], desc: "มีความกระตือรือร้น มีเสน่ห์ดึงดูด โอกาสทางธุรกิจเข้ามาสม่ำเสมอ" },
+      "37": { title: "คู่เหน็ดเหนื่อยและปะทะ", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ซ่อมบำรุง"], desc: "งานหนัก เหนื่อยง่าย เสี่ยงอุบัติเหตุจากการอ่อนล้า และรถอาจต้องเข้าอู่ซ่อมบ่อยกว่าปกติ" },
+      "38": { title: "คู่นักเลงและใจร้อน", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ใจร้อน"], desc: "อารมณ์พุ่งพล่าน ตัดสินใจเร็วมาก เสี่ยงเหตุรุนแรงบนท้องถนน ควรขับรถอย่างใจเย็นที่สุด" },
+      "39": { title: "คู่ชัยชนะและไหวพริบ", score: 7, level: "neutral", tags: ["แข่งขัน", "ความเร็ว"], desc: "มีความมุ่งมั่นสูง กล้าลุย ทันคน ระวังการขับขี่ด้วยความเร็วเกินไปในยามเร่งรีบ" },
+
+      "40": { title: "คู่เดินทางไกล", score: 6, level: "neutral", tags: ["เดินทาง", "สื่อสาร"], desc: "ชีพจรลงเท้า เดินทางบ่อย ควรตรวจเช็กสภาพยางและน้ำหล่อเย็นก่อนออกทริปไกลเสมอ" },
+      "41": { title: "คู่วาทศิลป์และเหตุผล", score: 10, level: "good", tags: ["เจรจา", "ความสำเร็จ"], desc: "พูดจาน่าเชื่อถือ แก้ไขปัญหาเฉพาะหน้าได้ดี เดินทางไปติดต่องานมักประสบผลสำเร็จ" },
+      "42": { title: "คู่เสน่ห์เมตตา", score: 10, level: "good", tags: ["เสน่ห์", "การเงิน"], desc: "อ่อนหวาน พูดจาน่าฟัง การเงินคล่องตัว เดินทางราบรื่น" },
+      "43": { title: "คู่โต้เถียง", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "อารมณ์"], desc: "มักมีเรื่องกวนใจหรืออารมณ์เสียขณะเดินทาง พยายามเปิดเพลงสบาย ๆ เพื่อผ่อนคลายอารมณ์" },
+      "44": { title: "คู่สื่อสารคล่องตัว", score: 9, level: "good", tags: ["เจรจา", "การเดินทาง"], desc: "ติดต่อสื่อสารรวดเร็ว ทันเหตุการณ์ เหมาะกับงานโลจิสติกส์ การค้า และการตลาด" },
+      "45": { title: "คู่เทพปัญญา", score: 10, level: "good", tags: ["โชคลาภ", "ปลอดภัย"], desc: "แคล้วคลาดปลอดภัย มีสิ่งศักดิ์สิทธิ์คุ้มครอง งานเอกสารและการเจรจาราบรื่น" },
+      "46": { title: "คู่เจรจาเรียกทรัพย์", score: 10, level: "good", tags: ["การเงิน", "เมตตา"], desc: "พูดจาเป็นเงินเป็นทอง มีเสน่ห์ในการโน้มน้าวใจ ดึงดูดลูกค้าและโชคลาภทางการเงิน" },
+      "47": { title: "คู่นักสู้วาจาหนัก", score: 6, level: "neutral", tags: ["อดทน", "เจรจา"], desc: "ทำงานเอกสารหรือประสานงานต้องใช้ความพยายามสูง ควรหลีกเลี่ยงการโต้เถียงขณะขับขี่" },
+      "48": { title: "คู่ไหวพริบพลิกแพลง", score: 5, level: "warning", tags: ["ระวังเอกสาร", "รอบคอบ"], desc: "หัวไว แก้ปัญหาเฉพาะหน้าเก่ง แต่ต้องระวังเรื่องสัญญา ค่าปรับ หรือการหลงกล" },
+      "49": { title: "คู่ไหวพริบและโชค", score: 9, level: "good", tags: ["ไหวพริบ", "ออนไลน์"], desc: "คิดเร็วทำเร็ว ทันโลกทันเหตุการณ์ เด่นด้านงานต่างประเทศ ออนไลน์ และการสื่อสาร" },
+
+      "50": { title: "คู่ปัญญาและสิ่งศักดิ์สิทธิ์", score: 7, level: "good", tags: ["สติ", "คุ้มครอง"], desc: "ใจเย็น รอบคอบ เดินทางแคล้วคลาดปลอดภัย มักมีเหตุให้เลี่ยงรถติดหรืออันตรายได้ทัน" },
+      "51": { title: "คู่มิตรปัญญา", score: 10, level: "good", tags: ["ปัญญา", "ความสำเร็จ"], desc: "เสริมเรื่องความรู้ การเจรจา และการได้รับความช่วยเหลือจากคนรอบข้าง" },
+      "52": { title: "คู่ปัญญาเมตตา", score: 8, level: "good", tags: ["เมตตา", "การงาน"], desc: "มีน้ำใจ ได้รับการช่วยเหลือจากผู้ใหญ่และเพื่อนร่วมงาน เดินทางไปไหนมักปลอดภัย" },
+      "53": { title: "คู่ลงมือทำ", score: 7, level: "neutral", tags: ["การงาน", "ความมุ่งมั่น"], desc: "มีเป้าหมายชัดเจน ลุยงานหนักได้เก่ง มีสติในการแก้ไขปัญหาเฉพาะหน้า" },
+      "54": { title: "คู่ปัญญาเจรจา", score: 10, level: "good", tags: ["การงาน", "ปลอดภัย"], desc: "พูดจามีน้ำหนักน่าเชื่อถือ เดินทางติดต่องานประสบความสำเร็จ" },
+      "55": { title: "คู่สติและสันติสุข", score: 9, level: "good", tags: ["ปลอดภัย", "ความมั่นคง"], desc: "ใจเย็น มีสติในการขับขี่ แคล้วคลาดจากเหตุการณ์วุ่นวาย ชีวิตและงานมั่นคงค่อยเป็นค่อยไป" },
+      "56": { title: "คู่ทรัพย์คู่โชค", score: 10, level: "good", tags: ["การเงิน", "ความสุข"], desc: "ปัญญาและทรัพย์สินเกื้อหนุนกัน ทำมาค้าขึ้น เงินทองไหลมาเทมา" },
+      "57": { title: "คู่ยึดมั่นในเหตุผล", score: 6, level: "neutral", tags: ["หลักการ", "อดทน"], desc: "สุขุม รอบคอบ ทำงานละเอียดได้ดี แต่บางครั้งอาจคิดมากหรือเคร่งเครียดเกินไป" },
+      "58": { title: "คู่ปัญญาและเล่ห์เหลี่ยม", score: 6, level: "neutral", tags: ["ไหวพริบ", "รอบคอบ"], desc: "ทันคน แก้ปัญหาซับซ้อนได้ดี แต่ควรระวังการหลงกลหรือตัดสินใจบนความเชื่อมั่นเกินไป" },
+      "59": { title: "คู่คุ้มครองแคล้วคลาด", score: 10, level: "good", tags: ["แคล้วคลาด", "สติ"], desc: "เป็นหนึ่งในคู่เลขที่นิยมมากสำหรับทะเบียนรถ เด่นเรื่องความปลอดภัยและสิ่งศักดิ์สิทธิ์คุ้มครอง" },
+
+      "60": { title: "คู่เสน่ห์และการเดินทาง", score: 6, level: "neutral", tags: ["การเงิน", "เดินทาง"], desc: "รักความสะดวกสบาย ชอบท่องเที่ยว ควรวางแผนค่าใช้จ่ายในการเดินทางและดูแลรถให้ดี" },
+      "61": { title: "คู่นักวางแผนการเงิน", score: 8, level: "good", tags: ["การเงิน", "สติ"], desc: "มีวินัยและเหตุผลในการใช้จ่าย เสริมความมั่นคงในระยะยาวและการเดินทางที่ปลอดภัย" },
+      "62": { title: "คู่เสน่ห์การเงิน", score: 8, level: "good", tags: ["การเงิน", "ศิลปะ"], desc: "มีรสนิยมดี หาเงินคล่อง ใช้จ่ายเพื่อความสุขและคนรอบข้าง" },
+      "63": { title: "คู่รักและโอกาส", score: 9, level: "good", tags: ["เสน่ห์", "การเงิน"], desc: "ขยันขันแข็ง มีเสน่ห์ดึงดูดโชคลาภและงานใหม่ ๆ เข้ามาอย่างต่อเนื่อง" },
+      "64": { title: "คู่ทรัพย์เสน่ห์", score: 10, level: "good", tags: ["การเงิน", "ความรัก"], desc: "อุดมสมบูรณ์ หาเงินง่ายใช้จ่ายคล่องตัว เดินทางไปไหนมักมีคนต้อนรับอย่างดี" },
+      "65": { title: "คู่โชคทรัพย์", score: 10, level: "good", tags: ["การเงิน", "ความสำเร็จ"], desc: "อุดมสมบูรณ์ หาเงินเก่ง มีโชคทางการเงินและความรัก" },
+      "66": { title: "คู่เสน่ห์อุดมสมบูรณ์", score: 8, level: "good", tags: ["การเงิน", "ความสุข"], desc: "เน้นความสะดวกสบายและความสุขในการเดินทาง การเงินหมุนเวียนดี" },
+      "67": { title: "คู่ทรัพย์รั่ว", score: 4, level: "warning", tags: ["ค่าใช้จ่าย", "การเงิน"], desc: "มีรายจ่ายเกี่ยวกับรถหรือเรื่องฉุกเฉินเข้ามาเสมอ ควรสำรองเงินฉุกเฉินไว้" },
+      "68": { title: "คู่หมุนเงินและกิเลส", score: 5, level: "neutral", tags: ["การเงิน", "ความเสี่ยง"], desc: "หาเงินได้จากช่องทางพิเศษหรือการเสี่ยงโชค แต่ควรควบคุมความอยากได้และการใช้จ่าย" },
+      "69": { title: "คู่เสน่ห์โชคลาภ", score: 8, level: "good", tags: ["การเงิน", "จินตนาการ"], desc: "ดึงดูดเงินทองและโอกาสดี ๆ มักมีโชคแบบไม่คาดฝันจากการเดินทาง" },
+
+      "70": { title: "คู่ภาระและอุปสรรค", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "ซ่อมบำรุง"], desc: "เดินทางมักเจอรถติด ความล่าช้า หรือรถมีปัญหาจุกจิก วางแผนเผื่อเวลาและเช็กรถเสมอ" },
+      "71": { title: "คู่วินัยและความเคร่งครัด", score: 6, level: "neutral", tags: ["วินัย", "เหนื่อย"], desc: "จริงจังกับงานและกฎระเบียบ ควรหาเวลาพักผ่อนให้เพียงพอก่อนขับรถทางไกล" },
+      "72": { title: "คู่ภาระและความกังวล", score: 4, level: "warning", tags: ["เหน็ดเหนื่อย", "ค่าใช้จ่าย"], desc: "มักแบกรับภาระแทนคนรอบข้างหรือมีรายจ่ายเกี่ยวกับรถและบ้านต่อเนื่อง ควรจัดสรรเวลาพักผ่อนให้ดี" },
+      "73": { title: "คู่ต่อสู้ฟันฝ่า", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ซ่อมบำรุง"], desc: "ต้องใช้ความอดทนสูง ระวังเรื่องการเฉี่ยวชนและอาการเหนื่อยล้าระหว่างขับขี่" },
+      "74": { title: "คู่จริงจังตรงไปตรงมา", score: 6, level: "neutral", tags: ["ความจริงใจ", "งานหนัก"], desc: "พูดตรง มีหลักการ อดทนต่อแรงกดดันได้ดี เหมาะกับงานควบคุมหรือตรวจสอบ" },
+      "75": { title: "คู่สุขุมและมั่นคง", score: 7, level: "neutral", tags: ["รอบคอบ", "อดทน"], desc: "ใจเย็น ไม่ผลีผลาม แก้ปัญหาด้วยเหตุผล ค่อย ๆ สร้างความมั่นคงให้ชีวิตและงาน" },
+      "76": { title: "คู่ขัดแย้งทางการเงิน", score: 4, level: "warning", tags: ["ค่าใช้จ่าย", "อารมณ์"], desc: "หาเงินได้แต่เก็บยาก มักมีเหตุให้เสียเงินก้อนเล็กก้อนน้อยอยู่เรื่อย ๆ" },
+      "77": { title: "คู่ภาระหนักอึ้ง", score: 3, level: "warning", tags: ["เหน็ดเหนื่อย", "ซ่อมบำรุง"], desc: "รถใช้งานหนัก มีค่าใช้จ่ายด้านการดูแลรักษาสูง ควรพักรถและเช็กระยะตามกำหนด" },
+      "78": { title: "คู่อำนาจบารมี", score: 8, level: "neutral", tags: ["อำนาจ", "ใจใหญ่"], desc: "ใจกว้าง กล้าได้กล้าเสีย เหมาะกับงานโปรเจกต์ใหญ่และการบริหารทีม" },
+      "79": { title: "คู่ความอดทนและคุ้มครอง", score: 8, level: "good", tags: ["มั่นคง", "แคล้วคลาด"], desc: "อึด ทน ลุยงานหนักได้ดี และมีสิ่งศักดิ์สิทธิ์คอยคุ้มครองให้ผ่านพ้นอุปสรรค" },
+
+      "80": { title: "คู่ลุ่มหลงและไม่แน่นอน", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "ประมาท"], desc: "ระวังความประมาท สิ่งยั่วยุ หรือการขับขี่ในยามวิกาล ควรมีสติทุกครั้งที่จับพวงมาลัย" },
+      "81": { title: "คู่กล้าเสี่ยง", score: 3, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ความเร็ว"], desc: "มักเผลอขับเร็วหรือใจร้อนกว่าปกติ ควรตั้งสติและลดความเร็วลงเมื่อเข้าทางโค้งหรือแยก" },
+      "82": { title: "คู่หมุนเงิน", score: 6, level: "neutral", tags: ["การเงิน", "ความท้าทาย"], desc: "กล้าเสี่ยงกล้าลงทุน มีโอกาสได้เงินก้อนโต ระวังเรื่องหนี้สินหรือการค้ำประกัน" },
+      "83": { title: "คู่กล้าได้กล้าเสีย", score: 2, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุสูง", "ใจร้อน"], desc: "มักเจอเหตุการณ์ท้าทายหรือหวาดเสียวบนท้องถนน หมั่นตรวจสภาพยาง เบรก และขับให้ช้าลง" },
+      "84": { title: "คู่ไหวพริบเจรจา", score: 6, level: "neutral", tags: ["เจรจา", "รอบคอบ"], desc: "ทันคน พูดจาคล่องแคล่ว เหมาะกับงานค้าขายที่ต้องเจรจาต่อรอง แต่ควรยึดความโปร่งใส" },
+      "85": { title: "คู่นักวางกลยุทธ์", score: 6, level: "neutral", tags: ["กลยุทธ์", "การเงิน"], desc: "มองเห็นโอกาสทางธุรกิจได้ไว เหมาะกับงานลงทุน แต่ควรยึดความถูกต้องและกฎจราจรเสมอ" },
+      "86": { title: "คู่เงินหมุนไว", score: 6, level: "neutral", tags: ["การเงิน", "เสน่ห์"], desc: "หาเงินเก่ง ใช้เงินคล่อง มีเสน่ห์ดึงดูด ควรจัดสรรเงินออมไว้อย่างชัดเจน" },
+      "87": { title: "คู่บริวารและธุรกิจใหญ่", score: 8, level: "neutral", tags: ["ธุรกิจ", "บารมี"], desc: "มีพรรคพวกมาก คุมงานใหญ่ได้ดี แต่ต้องระวังเรื่องการใช้จ่ายตามใจตนเอง" },
+      "88": { title: "คู่ผันผวนใจใหญ่", score: 4, level: "warning", accidentRisk: true, tags: ["เสี่ยงอุบัติเหตุ", "ความเสี่ยง"], desc: "มีโอกาสตัดสินใจเกินตัวหรือประมาทจากความมั่นใจเกินไป ระวังเรื่องความเร็วและรายจ่ายใหญ่" },
+      "89": { title: "คู่บารมีสิ่งศักดิ์สิทธิ์", score: 9, level: "good", tags: ["อำนาจ", "แคล้วคลาด"], desc: "เสริมอำนาจวาสนา เดินทางไกลปลอดภัย มีลางสังหรณ์แม่นยำ" },
+
+      "90": { title: "คู่ลางสังหรณ์แม่นยำ", score: 7, level: "good", tags: ["คุ้มครอง", "สติ"], desc: "มีสิ่งศักดิ์สิทธิ์คุ้มครอง เดินทางปลอดภัย มักหลบเลี่ยงเหตุฉุกเฉินได้ทันเวลา" },
+      "91": { title: "คู่วิสัยทัศน์กว้างไกล", score: 9, level: "good", tags: ["บารมี", "เทคโนโลยี"], desc: "ทันสมัย กล้าตัดสินใจอย่างมีหลักการ เหมาะกับผู้บริหาร เจ้าของกิจการ และงานสร้างสรรค์" },
+      "92": { title: "คู่สุนทรียะและเมตตา", score: 8, level: "good", tags: ["เมตตา", "ความสุข"], desc: "อ่อนโยน มีลางสังหรณ์ดี เดินทางราบรื่น มักพบเจอผู้คนที่เป็นมิตร" },
+      "93": { title: "คู่กล้าลุยและชัยชนะ", score: 7, level: "neutral", tags: ["ความมุ่งมั่น", "ความเร็ว"], desc: "มุ่งมั่นเอาชนะอุปสรรค มีไหวพริบไว ควรระวังการเร่งรีบเกินไปเมื่อรถติด" },
+      "94": { title: "คู่เซนส์และเจรจา", score: 9, level: "good", tags: ["แคล้วคลาด", "การค้า"], desc: "มีไหวพริบในการหลีกเลี่ยงอุปสรรค แก้ไขสถานการณ์เฉพาะหน้าได้ยอดเยี่ยม" },
+      "95": { title: "คู่ปัญญาคุ้มครอง", score: 10, level: "good", tags: ["ปลอดภัย", "ผู้ใหญ่"], desc: "ขับขี่ราบรื่น มีผู้ใหญ่คอยเกื้อหนุน เดินทางไกลปลอดภัยจากภยันตราย" },
+      "96": { title: "คู่ทรัพย์และความสุนทรีย์", score: 8, level: "good", tags: ["การเงิน", "เสน่ห์"], desc: "มีรสนิยม หาเงินได้จากหลากหลายช่องทาง เหมาะกับงานบริการและงานดีไซน์" },
+      "97": { title: "คู่อดทนและมั่นคง", score: 8, level: "good", tags: ["มั่นคง", "แคล้วคลาด"], desc: "หนักแน่น อดทนสูง มีเกณฑ์เดินทางปลอดภัยและงานก้าวหน้าอย่างมั่นคง" },
+      "98": { title: "คู่โชคลาภใหญ่", score: 9, level: "good", tags: ["โชคลาภ", "เทคโนโลยี"], desc: "ทันสมัย มีโชคลาภไม่คาดฝัน เหมาะกับงานที่เกี่ยวข้องกับต่างชาติหรือเทคโนโลยี" },
+      "99": { title: "คู่สิ่งศักดิ์สิทธิ์", score: 9, level: "good", tags: ["คุ้มครอง", "สติ"], desc: "แคล้วคลาดปลอดภัย มีไหวพริบดี เดินทางไปไหนมักมีคนช่วยเหลือ" }
+    };
+
+    // Elements
+    const tabCheckBtn = document.getElementById('tabCheckBtn');
+    const tabGenBtn = document.getElementById('tabGenBtn');
+    const tabCheckPanel = document.getElementById('tabCheckPanel');
+    const tabGenPanel = document.getElementById('tabGenPanel');
+
+    const birthDaySelect = document.getElementById('birthDay');
+    const careerSelect = document.getElementById('career');
+    const frontDigitInput = document.getElementById('frontDigitInput');
+    const lettersInput = document.getElementById('lettersInput');
+    const numberInput = document.getElementById('numberInput');
+    const previewText = document.getElementById('previewText');
+    const includeFrontDigit = document.getElementById('includeFrontDigit');
+    const includeLettersAsDigits = document.getElementById('includeLettersAsDigits');
+    const checkForm = document.getElementById('checkForm');
+    const calcFullSumBtn = document.getElementById('calcFullSumBtn');
+
+    const fullSumSection = document.getElementById('fullSumSection');
+    const fullSumTotal = document.getElementById('fullSumTotal');
+    const fullSumLabel = document.getElementById('fullSumLabel');
+    const fullSumBadge = document.getElementById('fullSumBadge');
+    const fullSumFormula = document.getElementById('fullSumFormula');
+    const fullSumDesc = document.getElementById('fullSumDesc');
+
+    const resultSection = document.getElementById('resultSection');
+    const totalScoreEl = document.getElementById('totalScore');
+    const scoreSummaryEl = document.getElementById('scoreSummary');
+    const scoreBadgeEl = document.getElementById('scoreBadge');
+    const accidentAlertBox = document.getElementById('accidentAlertBox');
+    const personalAlertsEl = document.getElementById('personalAlerts');
+    const digitsUsedEl = document.getElementById('digitsUsed');
+    const pairsContainer = document.getElementById('pairsContainer');
+    const copyBtn = document.getElementById('copyBtn');
+    const copyBtnText = document.getElementById('copyBtnText');
+
+    const generateBtn = document.getElementById('generateBtn');
+    const copyRecBtn = document.getElementById('copyRecBtn');
+    const copyRecBtnText = document.getElementById('copyRecBtnText');
+    const avoidZeroCheck = document.getElementById('avoidZeroCheck');
+    const recSummaryText = document.getElementById('recSummaryText');
+    const recommendedGrid = document.getElementById('recommendedGrid');
+
+    let latestCopyText = "";
+    let latestRecCopyText = "";
+
+    function getFullPlateString() {
+      const f = frontDigitInput.value.replace(/\D/g, '').trim();
+      const l = lettersInput.value.trim();
+      const n = numberInput.value.replace(/\D/g, '').trim();
+      return [f ? f + ' ' : '', l ? l + ' ' : '', n].join('').trim();
+    }
+
+    function updatePreview() {
+      previewText.textContent = getFullPlateString() || 'กข 5628';
+    }
+
+    [frontDigitInput, lettersInput, numberInput].forEach(el => {
+      el.addEventListener('input', updatePreview);
+    });
+
+    function switchTab(tabName) {
+      if (tabName === 'check') {
+        tabCheckPanel.classList.remove('hidden');
+        tabGenPanel.classList.add('hidden');
+        tabCheckBtn.className = "flex-1 py-2.5 px-4 text-sm font-medium rounded-xl transition cursor-pointer bg-white text-stone-900 shadow-xs";
+        tabGenBtn.className = "flex-1 py-2.5 px-4 text-sm font-medium rounded-xl transition cursor-pointer text-stone-600 hover:text-stone-900";
+      } else {
+        tabCheckPanel.classList.add('hidden');
+        tabGenPanel.classList.remove('hidden');
+        tabGenBtn.className = "flex-1 py-2.5 px-4 text-sm font-medium rounded-xl transition cursor-pointer bg-white text-stone-900 shadow-xs";
+        tabCheckBtn.className = "flex-1 py-2.5 px-4 text-sm font-medium rounded-xl transition cursor-pointer text-stone-600 hover:text-stone-900";
+        if (recommendedGrid.innerHTML.trim() === "") generateRecommendations();
+      }
+    }
+
+    tabCheckBtn.addEventListener('click', () => switchTab('check'));
+    tabGenBtn.addEventListener('click', () => switchTab('gen'));
+
+    function calculateFullPlateSum() {
+      const f = frontDigitInput.value.replace(/\D/g, '');
+      const l = lettersInput.value.trim();
+      const n = numberInput.value.replace(/\D/g, '');
+
+      const terms = [];
+      let total = 0;
+
+      for (const ch of f) { terms.push(`${ch}`); total += Number(ch); }
+      for (const ch of l) {
+        if (THAI_LETTER_VALUES[ch]) {
+          terms.push(`${ch}(${THAI_LETTER_VALUES[ch]})`);
+          total += THAI_LETTER_VALUES[ch];
+        }
+      }
+      for (const ch of n) { terms.push(`${ch}`); total += Number(ch); }
+
+      if (terms.length === 0) {
+        alert('กรุณากรอกหมวดอักษรหรือตัวเลขทะเบียนก่อนครับ');
+        return;
+      }
+
+      fullSumTotal.textContent = total;
+      fullSumFormula.textContent = `${terms.join(' + ')} = ${total}`;
+
+      const key = String(total).padStart(2, '0');
+      const pairInfo = PAIR_DATA[key];
+
+      if (pairInfo) {
+        fullSumLabel.textContent = `• ${pairInfo.title}`;
+        fullSumDesc.textContent = pairInfo.desc;
+        if (pairInfo.accidentRisk) {
+          fullSumBadge.textContent = '🚨 ระวังอุบัติเหตุ';
+          fullSumBadge.className = 'px-3.5 py-1 rounded-full text-xs font-semibold bg-rose-600 text-white';
+        } else if (pairInfo.level === 'good') {
+          fullSumBadge.textContent = 'ผลรวมดีมาก';
+          fullSumBadge.className = 'px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        } else if (pairInfo.level === 'warning') {
+          fullSumBadge.textContent = 'ควรระวัง';
+          fullSumBadge.className = 'px-3.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
+        } else {
+          fullSumBadge.textContent = 'ระดับปานกลาง';
+          fullSumBadge.className = 'px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        }
+      } else {
+        fullSumLabel.textContent = '';
+        fullSumDesc.textContent = 'ผลรวมทั้งป้ายเป็นเลขกลาง ๆ สามารถใช้คู่กับความหมายของคู่เลข 4 ตัวท้ายเพื่อดูพลังภาพรวมของรถคันนี้ได้ครับ';
+        fullSumBadge.textContent = 'ผลรวมทั่วไป';
+        fullSumBadge.className = 'px-3.5 py-1 rounded-full text-xs font-semibold bg-stone-200 text-stone-700';
+      }
+
+      fullSumSection.classList.remove('hidden');
+    }
+
+    function getLevelStyle(level, isAccidentRisk) {
+      if (isAccidentRisk) {
+        return { card: 'border-rose-300 bg-rose-50', badge: 'bg-rose-600 text-white', num: 'bg-rose-700 text-white', label: '🚨 เสี่ยงอุบัติเหตุสูง' };
+      }
+      if (level === 'good') {
+        return { card: 'border-emerald-200 bg-emerald-50/50', badge: 'bg-emerald-100 text-emerald-800', num: 'bg-emerald-600 text-white', label: 'ดีเยี่ยม' };
+      } else if (level === 'warning') {
+        return { card: 'border-rose-200 bg-rose-50/50', badge: 'bg-rose-100 text-rose-800', num: 'bg-rose-600 text-white', label: 'ควรระวัง' };
+      }
+      return { card: 'border-amber-200 bg-amber-50/50', badge: 'bg-amber-100 text-amber-800', num: 'bg-amber-600 text-white', label: 'ปานกลาง' };
+    }
+
+    // --- TAB 1: ANALYZE ---
+    function analyzePlate(e) {
+      if (e) e.preventDefault();
+      const f = frontDigitInput.value.replace(/\D/g, '').trim();
+      const l = lettersInput.value.trim();
+      const n = numberInput.value.replace(/\D/g, '').trim();
+      const fullPlate = getFullPlateString();
+
+      // แปลงหมวดอักษรเป็นตัวเลข (ถ้าติ๊กเลือกไว้)
+      let letterDigits = '';
+      const letterMapParts = [];
+      if (includeLettersAsDigits.checked && l) {
+        for (const ch of l) {
+          if (THAI_LETTER_VALUES[ch]) {
+            letterDigits += String(THAI_LETTER_VALUES[ch]);
+            letterMapParts.push(`${ch}=${THAI_LETTER_VALUES[ch]}`);
+          }
+        }
+      }
+
+      const frontPart = includeFrontDigit.checked ? f : '';
+      const targetDigits = frontPart + letterDigits + n;
+      const pairs = [];
+      for (let i = 0; i < targetDigits.length - 1; i++) {
+        pairs.push(targetDigits.slice(i, i + 2));
+      }
+
+      if (pairs.length === 0) {
+        alert('กรุณากรอกเลขทะเบียนอย่างน้อย 2 หลักครับ');
+        return;
+      }
+
+      digitsUsedEl.textContent = letterMapParts.length > 0
+        ? `${targetDigits} • แปลงจาก ${letterMapParts.join(', ')}`
+        : targetDigits;
+
+      pairsContainer.innerHTML = '';
+      personalAlertsEl.innerHTML = '';
+      accidentAlertBox.innerHTML = '';
+      accidentAlertBox.classList.add('hidden');
+
+      const copyLines = [`ผลวิเคราะห์ทะเบียนจาก Tabiendd.com: ${fullPlate} (ชุดเลข ${targetDigits})`];
+
+      const accidentPairs = pairs.filter(p => PAIR_DATA[p] && PAIR_DATA[p].accidentRisk);
+      if (accidentPairs.length > 0) {
+        accidentAlertBox.className = 'mb-4 p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-sm text-rose-950';
+        accidentAlertBox.innerHTML = `
+          <div class="font-bold text-rose-700 flex items-center gap-1.5">
+            🚨 แจ้งเตือนความเสี่ยงทางอุบัติเหตุสูง
+          </div>
+          <p class="mt-1 text-rose-900">
+            พบคู่เลขที่ต้องระวังเรื่องความใจร้อน ความเร็ว หรืออุบัติเหตุ ได้แก่ <strong>${[...new Set(accidentPairs)].join(', ')}</strong> หากใช้รถคันนี้อยู่ควรเพิ่มสติในการขับขี่ ลดความเร็ว และหมั่นตรวจเช็กระบบเบรก/ช่วงล่างสม่ำเสมอ
+          </p>
+        `;
+        accidentAlertBox.classList.remove('hidden');
+        copyLines.push(`[เตือนอุบัติเหตุ] พบคู่เลขเสี่ยง: ${[...new Set(accidentPairs)].join(', ')}`);
+      }
+
+      const bKey = birthDaySelect.value;
+      if (bKey && BIRTHDAY_RULES[bKey]) {
+        const bRule = BIRTHDAY_RULES[bKey];
+        const foundAvoidDigits = bRule.avoid.filter(d => targetDigits.includes(d));
+        const avoidLetterList = bRule.avoidLetters.split(' ');
+        const foundAvoidLetters = [...l].filter(ch => avoidLetterList.includes(ch));
+
+        if (foundAvoidDigits.length > 0 || foundAvoidLetters.length > 0) {
+          const warnParts = [];
+          if (foundAvoidDigits.length > 0) warnParts.push(`เลขกาลกิณี: <strong>${foundAvoidDigits.join(', ')}</strong>`);
+          if (foundAvoidLetters.length > 0) warnParts.push(`อักษรกาลกิณี: <strong>${foundAvoidLetters.join(', ')}</strong>`);
+          personalAlertsEl.insertAdjacentHTML('beforeend', `
+            <div class="p-4 rounded-xl border border-rose-200 bg-rose-50 text-sm text-rose-900">
+              <div class="font-semibold">⚠️ แจ้งเตือนตามวันเกิด (${bRule.name})</div>
+              <p class="mt-1 text-rose-800">พบ ${warnParts.join(' และ ')} ในป้ายทะเบียนนี้ (${bRule.note})</p>
+            </div>
+          `);
+          copyLines.push(`[วันเกิด ${bRule.name}] พบสิ่งควรระวัง`);
+        } else {
+          personalAlertsEl.insertAdjacentHTML('beforeend', `
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-sm text-emerald-900">
+              <div class="font-semibold">✅ ผ่านเกณฑ์วันเกิด (${bRule.name})</div>
+              <p class="mt-1 text-emerald-800">ไม่มีเลขกาลกิณี (${bRule.avoid.join(', ')}) และไม่มีอักษรกาลกิณีในป้ายทะเบียนนี้</p>
+            </div>
+          `);
+          copyLines.push(`[วันเกิด ${bRule.name}] ปลอดภัย ไม่มีกาลกิณี`);
+        }
+      }
+
+      const cKey = careerSelect.value;
+      if (cKey && CAREER_RULES[cKey]) {
+        const cRule = CAREER_RULES[cKey];
+        const matchedGood = pairs.filter(p => cRule.goodPairs.includes(p));
+        const matchedBad = pairs.filter(p => cRule.badPairs.includes(p));
+
+        let statusHtml = '';
+        if (matchedGood.length > 0) statusHtml += `<p class="mt-1 text-emerald-800">• พบคู่เลขที่ส่งเสริมอาชีพนี้: <strong>${[...new Set(matchedGood)].join(', ')}</strong></p>`;
+        if (matchedBad.length > 0) statusHtml += `<p class="mt-1 text-rose-800">• คู่เลขที่ควรระวังสำหรับสายงานนี้: <strong>${[...new Set(matchedBad)].join(', ')}</strong></p>`;
+        if (matchedGood.length === 0 && matchedBad.length === 0) statusHtml += `<p class="mt-1 text-stone-700">• แนะนำคู่เลขเด่นสำหรับสายงานนี้ ได้แก่ <strong>${cRule.goodPairs.slice(0, 6).join(', ')}</strong></p>`;
+
+        personalAlertsEl.insertAdjacentHTML('beforeend', `
+          <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/70 text-sm text-stone-800">
+            <div class="font-semibold text-amber-900">💼 คำแนะนำสำหรับสายอาชีพ: ${cRule.name}</div>
+            <p class="text-xs text-stone-500 mt-0.5">${cRule.desc}</p>
+            ${statusHtml}
+          </div>
+        `);
+        copyLines.push(`[สายอาชีพ] ${cRule.name}`);
+      }
+
+      let scoreSum = 0;
+      pairs.forEach((pair) => {
+        const data = PAIR_DATA[pair];
+        scoreSum += data.score;
+        const style = getLevelStyle(data.level, data.accidentRisk);
+        const tagsHtml = data.tags
+          .map(t => `<span class="text-xs px-2 py-0.5 rounded-md ${data.accidentRisk && t.includes('เสี่ยง') ? 'bg-rose-100 border border-rose-200 text-rose-800 font-medium' : 'bg-white/80 border border-stone-200 text-stone-600'}">${t}</span>`)
+          .join('');
+
+        pairsContainer.insertAdjacentHTML('beforeend', `
+          <div class="p-4 rounded-2xl border ${style.card} flex items-start gap-4 transition hover:shadow-xs">
+            <div class="w-12 h-12 rounded-xl ${style.num} flex items-center justify-center text-lg font-bold shrink-0 shadow-xs">
+              ${pair}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h3 class="font-semibold text-stone-800">${data.title}</h3>
+                <span class="text-xs font-medium px-2.5 py-0.5 rounded-full ${style.badge}">
+                  ${style.label} • ${data.score}/10
+                </span>
+              </div>
+              <p class="text-sm text-stone-600 mt-1 leading-relaxed">${data.desc}</p>
+              <div class="flex flex-wrap gap-1.5 mt-2.5">${tagsHtml}</div>
+            </div>
+          </div>
+        `);
+        copyLines.push(`- ${pair}: ${data.title} (${data.score}/10)${data.accidentRisk ? ' [เสี่ยงอุบัติเหตุ]' : ''}`);
+      });
+
+      const avgScore = (scoreSum / pairs.length).toFixed(1);
+      totalScoreEl.textContent = avgScore;
+
+      if (accidentPairs.length > 0) {
+        scoreBadgeEl.textContent = 'เสี่ยงอุบัติเหตุสูง';
+        scoreBadgeEl.className = 'px-4 py-1.5 rounded-full text-sm font-medium bg-rose-600 text-white shrink-0';
+        scoreSummaryEl.textContent = 'มีคู่เลขที่ควรระมัดระวังเรื่องความใจร้อนและอุบัติเหตุเป็นพิเศษ';
+      } else if (avgScore >= 8) {
+        scoreBadgeEl.textContent = 'มงคลดีมาก';
+        scoreBadgeEl.className = 'px-4 py-1.5 rounded-full text-sm font-medium bg-emerald-100 text-emerald-800 shrink-0';
+        scoreSummaryEl.textContent = 'คู่เลขส่งเสริมกันเป็นอย่างดี เหมาะกับการใช้งานและเดินทาง';
+      } else if (avgScore >= 6) {
+        scoreBadgeEl.textContent = 'ระดับดี-ปานกลาง';
+        scoreBadgeEl.className = 'px-4 py-1.5 rounded-full text-sm font-medium bg-amber-100 text-amber-800 shrink-0';
+        scoreSummaryEl.textContent = 'โดยรวมใช้งานได้ดี มีบางคู่ที่เน้นด้านใดด้านหนึ่งเป็นพิเศษ';
+      } else {
+        scoreBadgeEl.textContent = 'เน้นความระมัดระวัง';
+        scoreBadgeEl.className = 'px-4 py-1.5 rounded-full text-sm font-medium bg-rose-100 text-rose-800 shrink-0';
+        scoreSummaryEl.textContent = 'มีคู่เลขที่ควรเพิ่มสติในการขับขี่และตรวจเช็กสภาพรถสม่ำเสมอ';
+      }
+
+      copyLines.push(`คะแนนเฉลี่ยรวม: ${avgScore}/10`);
+      latestCopyText = copyLines.join('\n');
+      resultSection.classList.remove('hidden');
+    }
+
+    // --- TAB 2: RECOMMEND 4-DIGIT NUMBERS ---
+    function generateRecommendations() {
+      const bKey = birthDaySelect.value;
+      const cKey = careerSelect.value;
+      const avoidZero = avoidZeroCheck.checked;
+
+      const avoidDigits = bKey && BIRTHDAY_RULES[bKey] ? BIRTHDAY_RULES[bKey].avoid : [];
+      const careerRule = cKey && CAREER_RULES[cKey] ? CAREER_RULES[cKey] : null;
+      const badPairsGlobal = Object.keys(PAIR_DATA).filter(k => PAIR_DATA[k].level === 'warning' || PAIR_DATA[k].accidentRisk);
+      const goodPairsPool = careerRule
+        ? careerRule.goodPairs
+        : Object.keys(PAIR_DATA).filter(k => PAIR_DATA[k].level === 'good' && PAIR_DATA[k].score >= 8);
+
+      const candidates = [];
+
+      for (let num = 1000; num <= 9999; num++) {
+        const str = String(num);
+        if (avoidZero && str.includes('0')) continue;
+        if (avoidDigits.some(d => str.includes(d))) continue;
+
+        const pairs = [str.slice(0, 2), str.slice(1, 3), str.slice(2, 4)];
+        if (pairs.some(p => badPairsGlobal.includes(p))) continue;
+        if (careerRule && pairs.some(p => careerRule.badPairs.includes(p))) continue;
+
+        let totalScore = 0;
+        let matchedGoodCount = 0;
+        let allKnownGood = true;
+
+        for (const p of pairs) {
+          const info = PAIR_DATA[p];
+          if (!info || info.score < 7) {
+            allKnownGood = false;
+            break;
+          }
+          totalScore += info.score;
+          if (goodPairsPool.includes(p)) matchedGoodCount++;
+        }
+
+        if (allKnownGood && matchedGoodCount >= 2) {
+          candidates.push({
+            number: str,
+            pairs,
+            avg: (totalScore / 3).toFixed(1),
+            sum: str.split('').reduce((a, b) => a + Number(b), 0)
+          });
+        }
+      }
+
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+
+      const selected = candidates.slice(0, 6);
+      recommendedGrid.innerHTML = '';
+
+      if (selected.length === 0) {
+        recSummaryText.textContent = 'ไม่พบชุดเลขที่ตรงเงื่อนไขทั้งหมด';
+        recommendedGrid.innerHTML = `
+          <div class="col-span-full p-6 text-center rounded-2xl bg-stone-50 border border-stone-200 text-sm text-stone-600">
+            เงื่อนไขที่เลือกอาจเข้มงวดเกินไป ลองเอาติ๊ก "ไม่เอาเลข 0" ออก หรือเปลี่ยนสายอาชีพครับ
+          </div>`;
+        latestRecCopyText = '';
+        return;
+      }
+
+      recSummaryText.textContent = `คัดจากเลขที่ผ่านเกณฑ์ทั้งหมด ${candidates.length} ชุด`;
+      const copyLines = [
+        `แนะนำเลขทะเบียน 4 หลักมงคล (Tabiendd.com)`,
+        bKey ? `วันเกิด: ${BIRTHDAY_RULES[bKey].name}` : '',
+        cKey ? `สายอาชีพ: ${CAREER_RULES[cKey].name}` : ''
+      ].filter(Boolean);
+
+      selected.forEach((item) => {
+        const pairsBadge = item.pairs
+          .map(p => `<span class="text-xs font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">${p}</span>`)
+          .join(' ');
+
+        const cardHtml = `
+          <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50/50 hover:border-amber-400/70 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="mini-plate rounded-lg px-4 py-1.5 text-xl font-bold tracking-widest text-stone-900">
+                  ${item.number}
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                  ${item.avg}/10
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs text-stone-500">คู่เลข:</span>
+                ${pairsBadge}
+              </div>
+              <div class="text-xs text-stone-500 mt-2">
+                ผลรวมเฉพาะเลข 4 หลัก: <strong class="text-stone-700">${item.sum}</strong>
+              </div>
+            </div>
+            <button type="button" data-number="${item.number}" class="inspect-btn w-full py-2 px-3 text-xs font-medium text-amber-800 bg-amber-100/80 hover:bg-amber-200/80 rounded-lg transition cursor-pointer">
+              ส่งไปเช็กผลรวม & คู่เลข →
+            </button>
+          </div>
+        `;
+        recommendedGrid.insertAdjacentHTML('beforeend', cardHtml);
+        copyLines.push(`- ${item.number} (คู่ ${item.pairs.join('-')}, ผลรวม ${item.sum}, คะแนน ${item.avg}/10)`);
+      });
+
+      latestRecCopyText = copyLines.join('\n');
+
+      document.querySelectorAll('.inspect-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const num = btn.getAttribute('data-number');
+          numberInput.value = num;
+          updatePreview();
+          switchTab('check');
+          analyzePlate();
+          calculateFullPlateSum();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    // Event Listeners
+    checkForm.addEventListener('submit', analyzePlate);
+    calcFullSumBtn.addEventListener('click', calculateFullPlateSum);
+    generateBtn.addEventListener('click', generateRecommendations);
+    avoidZeroCheck.addEventListener('change', generateRecommendations);
+
+    [birthDaySelect, careerSelect].forEach(el => {
+      el.addEventListener('change', () => {
+        if (!resultSection.classList.contains('hidden')) analyzePlate();
+        if (!tabGenPanel.classList.contains('hidden')) generateRecommendations();
+      });
+    });
+
+    [includeFrontDigit, includeLettersAsDigits].forEach(el => {
+      el.addEventListener('change', () => {
+        if (!resultSection.classList.contains('hidden')) analyzePlate();
+      });
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(latestCopyText);
+        copyBtnText.textContent = 'คัดลอกเรียบร้อยแล้ว!';
+        setTimeout(() => { copyBtnText.textContent = 'คัดลอกผลวิเคราะห์'; }, 2000);
+      } catch {
+        alert('ไม่สามารถคัดลอกได้อัตโนมัติ กรุณาลองใหม่อีกครั้ง');
+      }
+    });
+
+    copyRecBtn.addEventListener('click', async () => {
+      if (!latestRecCopyText) return;
+      try {
+        await navigator.clipboard.writeText(latestRecCopyText);
+        copyRecBtnText.textContent = 'คัดลอกแล้ว!';
+        setTimeout(() => { copyRecBtnText.textContent = 'คัดลอกทั้งหมด'; }, 2000);
+      } catch {
+        alert('ไม่สามารถคัดลอกได้อัตโนมัติ กรุณาลองใหม่อีกครั้ง');
+      }
+    });
+
+    // เริ่มต้นวิเคราะห์ค่าตัวอย่าง
+    updatePreview();
+    analyzePlate();
+  </script>
+</body>
+</html>
